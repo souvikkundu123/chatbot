@@ -2,15 +2,23 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>Gemini Tool Agent</title>
 
+
     <style>
+
         * {
             box-sizing: border-box;
         }
+
 
         body {
             margin: 0;
@@ -20,16 +28,19 @@
             color: white;
         }
 
+
         h1 {
             text-align: center;
             font-size: 40px;
             margin-bottom: 30px;
         }
 
+
         .chat-container {
             max-width: 1000px;
             margin: auto;
         }
+
 
         #chat-box {
             height: 675px;
@@ -40,13 +51,16 @@
             color: black;
         }
 
+
         .message {
             margin-bottom: 15px;
             padding: 12px 16px;
             border-radius: 10px;
             max-width: 80%;
             line-height: 1.5;
+            word-wrap: break-word;
         }
+
 
         .user {
             background: #dbeafe;
@@ -54,15 +68,19 @@
             text-align: right;
         }
 
+
         .bot {
             background: #f1f5f9;
             margin-right: auto;
         }
 
+
         .input-area {
             display: flex;
             margin-top: 20px;
+            gap: 10px;
         }
+
 
         #message {
             flex: 1;
@@ -70,7 +88,9 @@
             font-size: 18px;
             border: none;
             outline: none;
+            border-radius: 8px;
         }
+
 
         #send-btn {
             width: 100px;
@@ -78,27 +98,35 @@
             background: white;
             font-size: 16px;
             cursor: pointer;
+            border-radius: 8px;
         }
+
 
         #send-btn:hover {
             background: #e2e8f0;
         }
 
+
         #send-btn:disabled {
             background: #cbd5e1;
             cursor: not-allowed;
         }
+
     </style>
+
 </head>
 
 
 <body>
 
+
     <div class="chat-container">
 
         <h1>🤖 Gemini Tool Agent</h1>
 
+
         <div id="chat-box"></div>
+
 
         <div class="input-area">
 
@@ -109,6 +137,7 @@
                 autocomplete="off"
             >
 
+
             <button id="send-btn">
                 Send
             </button>
@@ -118,11 +147,22 @@
     </div>
 
 
+
     <script>
 
-        const messageInput = document.getElementById("message");
-        const sendButton = document.getElementById("send-btn");
-        const chatBox = document.getElementById("chat-box");
+        // ==========================================
+        // GET HTML ELEMENTS
+        // ==========================================
+
+        const messageInput =
+            document.getElementById("message");
+
+        const sendButton =
+            document.getElementById("send-btn");
+
+        const chatBox =
+            document.getElementById("chat-box");
+
 
 
         // ==========================================
@@ -131,18 +171,25 @@
 
         function addMessage(text, type) {
 
-            const message = document.createElement("div");
+            const message =
+                document.createElement("div");
+
 
             message.classList.add("message");
             message.classList.add(type);
 
+
             message.innerText = text;
+
 
             chatBox.appendChild(message);
 
+
             // Scroll to bottom
-            chatBox.scrollTop = chatBox.scrollHeight;
+            chatBox.scrollTop =
+                chatBox.scrollHeight;
         }
+
 
 
         // ==========================================
@@ -151,76 +198,209 @@
 
         async function sendMessage() {
 
-            const message = messageInput.value.trim();
+            const message =
+                messageInput.value.trim();
 
+
+            // Don't send empty message
             if (message === "") {
                 return;
             }
 
 
-            // Show user message
-            addMessage(message, "user");
+
+            // ==========================================
+            // SHOW USER MESSAGE
+            // ==========================================
+
+            addMessage(
+                message,
+                "user"
+            );
 
 
-            // Clear input
+
+            // ==========================================
+            // CLEAR INPUT
+            // ==========================================
+
             messageInput.value = "";
 
 
-            // Disable button
+
+            // ==========================================
+            // DISABLE BUTTON
+            // ==========================================
+
             sendButton.disabled = true;
-            sendButton.innerText = "..." ;
+            sendButton.innerText = "...";
+
 
 
             try {
 
-                console.log("Sending:", message);
+                console.log(
+                    "Sending message:",
+                    message
+                );
 
 
-                // Send request to Flask
-                const response = await fetch("/chat", {
 
-                    method: "POST",
+                // ==========================================
+                // SEND REQUEST TO FLASK
+                // ==========================================
 
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+                const response =
+                    await fetch("/chat", {
 
-                    body: JSON.stringify({
-                        message: message
-                    })
+                        method: "POST",
 
-                });
+                        headers: {
+
+                            "Content-Type":
+                                "application/json",
+
+                            "Accept":
+                                "application/json"
+
+                        },
+
+                        body: JSON.stringify({
+
+                            message: message
+
+                        })
+
+                    });
 
 
-                console.log("Response status:", response.status);
+
+                // ==========================================
+                // CHECK RESPONSE STATUS
+                // ==========================================
+
+                console.log(
+                    "HTTP Status:",
+                    response.status
+                );
 
 
-                const data = await response.json();
+
+                // ==========================================
+                // GET RAW RESPONSE
+                // ==========================================
+
+                const responseText =
+                    await response.text();
 
 
-                console.log("Response:", data);
+                console.log(
+                    "Raw Server Response:",
+                    responseText
+                );
 
 
-                // Show Gemini response
-                addMessage(data.reply, "bot");
+
+                // ==========================================
+                // CONVERT RESPONSE TO JSON
+                // ==========================================
+
+                let data;
 
 
-            } catch (error) {
+                try {
 
-                console.error("Error:", error);
+                    data =
+                        JSON.parse(responseText);
+
+                }
+
+                catch (jsonError) {
+
+                    console.error(
+                        "JSON Parse Error:",
+                        jsonError
+                    );
+
+
+                    console.error(
+                        "Server returned:",
+                        responseText
+                    );
+
+
+                    throw new Error(
+                        "Server returned HTML instead of JSON. HTTP Status: "
+                        + response.status
+                    );
+
+                }
+
+
+
+                // ==========================================
+                // CHECK SERVER ERROR
+                // ==========================================
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.reply ||
+                        "Server error: HTTP "
+                        + response.status
+                    );
+
+                }
+
+
+
+                // ==========================================
+                // SHOW GEMINI RESPONSE
+                // ==========================================
 
                 addMessage(
-                    "❌ Error connecting to server: " + error,
+
+                    data.reply ||
+                    "No response received from Gemini.",
+
                     "bot"
+
+                );
+
+
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "Error:",
+                    error
+                );
+
+
+                addMessage(
+
+                    "❌ " + error.message,
+
+                    "bot"
+
                 );
 
             }
 
 
-            // Enable button again
+
+            // ==========================================
+            // ENABLE BUTTON AGAIN
+            // ==========================================
+
             sendButton.disabled = false;
+
             sendButton.innerText = "Send";
+
         }
+
 
 
         // ==========================================
@@ -228,9 +408,13 @@
         // ==========================================
 
         sendButton.addEventListener(
+
             "click",
+
             sendMessage
+
         );
+
 
 
         // ==========================================
@@ -238,7 +422,9 @@
         // ==========================================
 
         messageInput.addEventListener(
+
             "keydown",
+
             function(event) {
 
                 if (event.key === "Enter") {
@@ -248,9 +434,11 @@
                 }
 
             }
+
         );
 
     </script>
+
 
 </body>
 
